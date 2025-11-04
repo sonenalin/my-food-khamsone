@@ -36,14 +36,16 @@ export default function CategoryPage() {
 
 	// ✅ Add Category
 	const handleAdd = async () => {
+		if (!newCat.name) return alert("กรุณากรอกชื่อหมวดหมู่");
+
 		const res = await fetch("https://nalongview.codelao.com/pages/api/add_category.php", {
 			method: "POST",
 			headers: { "Content-Type": "application/json" },
-			body: JSON.stringify(newCat),
+			body: JSON.stringify(newCat), // ✅ ส่งตรงจาก state
 		});
 
-		const text = await res.text(); // ✅ รับเป็น text ก่อน
-		console.log("RAW RESPONSE:", text); // ✅ ดูว่า API ส่งอะไรมา
+		const text = await res.text();
+		console.log("RAW RESPONSE:", text);
 
 		let result;
 		try {
@@ -59,10 +61,17 @@ export default function CategoryPage() {
 	};
 
 
+
 	// ✅ Delete Category
 	const handleDelete = async (id: string) => {
 		if (!confirm("ต้องการลบหมวดหมู่นี้?")) return;
-		const res = await fetch("https://nalongview.codelao.com/pages/api/delete_category.php?id=" + id);
+
+		const res = await fetch("https://nalongview.codelao.com/pages/api/delete_category.php", {
+			method: "POST",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify({ id }),
+		});
+
 		const result = await res.json();
 		alert(result.message);
 		fetchCategories();
@@ -71,13 +80,25 @@ export default function CategoryPage() {
 
 	// ✅ Update Category
 	const handleUpdate = async () => {
-		if (!editCat) return;
+		if (!editCat) return alert("ไม่มีข้อมูลที่ต้องแก้ไข");
+
 		const res = await fetch("https://nalongview.codelao.com/pages/api/update_category.php", {
 			method: "POST",
 			headers: { "Content-Type": "application/json" },
 			body: JSON.stringify(editCat),
 		});
-		const result = await res.json();
+
+		const text = await res.text();
+		console.log("RAW UPDATE RESPONSE:", text);
+
+		let result;
+		try {
+			result = JSON.parse(text);
+		} catch (err) {
+			alert("❌ API ไม่ได้ส่ง JSON กลับมา");
+			return;
+		}
+
 		alert(result.message);
 		setEditCat(null);
 		fetchCategories();

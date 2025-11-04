@@ -3,34 +3,29 @@
 import React, { useEffect, useState } from "react";
 
 type Product = {
+	code1?: string;
 	product_id: string;
 	product_name: string;
-	category_name?: string;
-	price?: string | number;
+	category_id: string;
+	price: number;
+	qty: number;
 	img_url?: string;
 };
 
-export default function ProductsPage() {
+export default function ProductList() {
 	const [products, setProducts] = useState<Product[]>([]);
 	const [loading, setLoading] = useState(true);
-	const [error, setError] = useState<string | null>(null);
 
-	// 🔹 ดึงข้อมูลจาก API
 	useEffect(() => {
 		const fetchProducts = async () => {
 			try {
 				const res = await fetch(
 					"https://nalongview.codelao.com/pages/api/get_products.php"
 				);
-				if (!res.ok) throw new Error("Error fetching products");
 				const data = await res.json();
 				setProducts(data);
 			} catch (err) {
-				if (err instanceof Error) {
-					setError(err.message);
-				} else {
-					setError(String(err));
-				}
+				console.error("LOAD ERROR:", err);
 			} finally {
 				setLoading(false);
 			}
@@ -39,127 +34,46 @@ export default function ProductsPage() {
 		fetchProducts();
 	}, []);
 
-	// ✅ ฟังก์ชันจัดการรูปภาพ fallback
-	const getImageUrl = (url?: string) => {
-		if (!url) return "/no-image.png";
-		const cleanPath = url.replace("../", "");
-		return `https://nalongview.codelao.com/${cleanPath}`;
-	};
-
-
 	return (
-		<main
-			style={{
-				padding: "2rem",
-				fontFamily: "'Noto Sans Lao', sans-serif",
-				backgroundColor: "#fafafa",
-				minHeight: "100vh",
-			}}
-		>
-			<h1 style={{ textAlign: "center", marginBottom: "1rem" }}>
-				🛍️ ລາຍການສິນຄ້າ
-			</h1>
-			<p style={{ textAlign: "center", color: "#666", marginBottom: "2rem" }}>
-				ສິນຄ້າທັງໝົດຈາກລະບົບ
-			</p>
+		<main className="p-6 bg-gray-100 min-h-screen">
+			<h1 className="text-2xl font-bold mb-4 text-center">📦 ລາຍການສິນຄ້າ</h1>
 
-			{loading && (
-				<p style={{ textAlign: "center" }}>⏳ ກຳລັງໂຫຼດຂໍ້ມູນ...</p>
-			)}
-
-			{error && (
-				<p style={{ textAlign: "center", color: "red" }}>❌ {error}</p>
-			)}
-
-			{!loading && !error && products.length > 0 && (
-				<div
-					style={{
-						display: "grid",
-						gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
-						gap: "1rem",
-					}}
-				>
-					{products.map((p) => (
-						<div
-							key={p.product_id}
-							style={{
-								background: "white",
-								borderRadius: "12px",
-								boxShadow: "0 2px 8px rgba(0,0,0,0.08)",
-								padding: "1rem",
-								textAlign: "center",
-								transition: "transform 0.2s ease",
-							}}
-							onMouseEnter={(e) =>
-								(e.currentTarget.style.transform = "scale(1.03)")
-							}
-							onMouseLeave={(e) =>
-								(e.currentTarget.style.transform = "scale(1.0)")
-							}
-						>
-							{/* ✅ รูปสินค้า */}
-							<img
-								src={encodeURI(getImageUrl(p.img_url))}
-								alt={p.product_name}
-								loading="lazy"
-								decoding="async"
-								style={{
-									width: "100%",
-									height: "160px",
-									objectFit: "cover",
-									borderRadius: "8px",
-									marginBottom: "0.75rem",
-								}}
-								onError={(e) =>
-									(e.currentTarget.src = "/no-image.png")
-								}
-							/>
-
-							<h3
-								style={{
-									marginBottom: "0.5rem",
-									fontSize: "1.1rem",
-									fontWeight: "600",
-								}}
-							>
-								{p.product_name}
-							</h3>
-
-							<p style={{ color: "#666", fontSize: "0.9rem" }}>
-								{p.category_name || "ບໍ່ມີຫມວດຫມູ່"}
-							</p>
-
-							<p
-								style={{
-									fontWeight: "bold",
-									marginTop: "0.5rem",
-									color: "#ff6600",
-								}}
-							>
-								💰 {Number(p.price || 0).toLocaleString()} ₭
-							</p>
-
-							<button
-								style={{
-									marginTop: "0.75rem",
-									background: "#0070f3",
-									color: "white",
-									border: "none",
-									padding: "0.5rem 1rem",
-									borderRadius: "6px",
-									cursor: "pointer",
-								}}
-								onClick={() => alert(`ເພີ່ມສິນຄ້າ: ${p.product_name}`)}
-							>
-								🛒 ເພີ່ມໃສ່ກະຕ່າ
-							</button>
-						</div>
-					))}
-				</div>
-			)}
-
-			{!loading && !error && products.length === 0 && (
-				<p style={{ textAlign: "center" }}>❌ ບໍ່ພົບສິນຄ້າ</p>
+			{loading ? (
+				<p className="text-center text-gray-600">⏳ ກຳລັງໂຫຼດ...</p>
+			) : (
+				<table className="w-full border border-gray-300 bg-white rounded-lg overflow-hidden">
+					<thead className="bg-gray-200 text-gray-700">
+						<tr>
+							<th className="p-2 border">ID</th>
+							<th className="p-2 border">ຊື່ສິນຄ້າ</th>
+							<th className="p-2 border">ຫມວດຫມູ່</th>
+							<th className="p-2 border">ລາຄາ</th>
+							<th className="p-2 border">ຈຳນວນ</th>
+							<th className="p-2 border">ຮູບ</th>
+						</tr>
+					</thead>
+					<tbody>
+						{products.map((p, index) => (
+							<tr key={index} className="text-center hover:bg-gray-100">
+								<td className="p-2 border">{p.product_id}</td>
+								<td className="p-2 border">{p.product_name}</td>
+								<td className="p-2 border">{p.category_id}</td>
+								<td className="p-2 border text-orange-600 font-semibold">
+									{Number(p.price).toLocaleString()} ₭
+								</td>
+								<td className="p-2 border">{p.qty}</td>
+								<td className="p-2 border">
+									<img
+										src={p.img_url ? "https://nalongview.codelao.com/" + p.img_url : "/no-image.png"}
+										alt={p.product_name}
+										className="w-14 h-14 object-cover rounded"
+										onError={(e) => (e.currentTarget.src = "/no-image.png")}
+									/>
+								</td>
+							</tr>
+						))}
+					</tbody>
+				</table>
 			)}
 		</main>
 	);
